@@ -50,7 +50,7 @@ api_pid=$!
 
 wait_for_url \
   "RoyalVilla API" \
-  "http://localhost:5000/api/v1/villa/1" \
+  "http://localhost:5000/health" \
   "${api_pid}" \
   "${api_log}"
 
@@ -61,7 +61,7 @@ web_pid=$!
 
 wait_for_url \
   "RoyalVilla Web" \
-  "http://localhost:5079" \
+  "http://localhost:5079/health" \
   "${web_pid}" \
   "${web_log}"
 

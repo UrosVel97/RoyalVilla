@@ -1,41 +1,19 @@
 # RoyalVilla
 
-RoyalVilla is an educational, end-to-end .NET project centered on designing, documenting, consuming, and deploying a versioned ASP.NET Core Web API. The repository includes a REST API, a server-rendered MVC client, shared DTO contracts, PostgreSQL persistence, authentication, API documentation, and containerized deployment.
+I built and deployed a villa catalog using **ASP.NET Core, PostgreSQL and Docker**. Visitors can browse the catalog, and administrators can update listings through a separate MVC application. I also built the delivery pipeline that tests changes and requests deployment to my VPS.
 
-[![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[Project case study](https://villa.urosvelickovic.dev/Home/Project) · [Browse the demo](https://villa.urosvelickovic.dev/) · [API reference](https://apivilla.urosvelickovic.dev/scalar/)
 
-[Open in GitHub Codespaces](https://codespaces.new/UrosVel97/RoyalVilla?quickstart=1)
+## Engineering decisions
 
-## Live demo
+| Area | What I implemented | Evidence |
+| --- | --- | --- |
+| .NET | The MVC client calls a versioned REST API. The API enforces the administrator role for catalog changes and handles PostgreSQL persistence through EF Core. | [API controllers](RoyalVilla_API/Controllers) · [MVC client](RoyalVillaWeb/Services/VillaService.cs) |
+| Docker | A multi-stage Dockerfile builds separate API and web images. Both run as a non-root user. Compose keeps PostgreSQL on an internal network and stores its data in a named volume. | [Dockerfile](Dockerfile) · [Compose configuration](compose.production.yaml) |
+| CI/CD | GitHub Actions builds the solution in Release and runs integration tests against PostgreSQL 17. On `master`, the deployment job calls Dokploy only after those checks pass. | [Workflow](.github/workflows/deploy.yml) · [Integration tests](RoyalVilla.Tests) |
+| Operations | Compose waits for the database and API to report healthy before starting their dependents. The API checks database connectivity even when the catalog is empty. | [Database health check](RoyalVilla_API/Data/DatabaseHealthCheck.cs) · [Compose configuration](compose.production.yaml) |
 
-| Experience | URL |
-| --- | --- |
-| MVC web application | [villa.urosvelickovic.dev](https://villa.urosvelickovic.dev/) |
-| Scalar API reference | [apivilla.urosvelickovic.dev/scalar](https://apivilla.urosvelickovic.dev/scalar/#demo-api-20) |
-| Source code | [github.com/UrosVel97/RoyalVilla](https://github.com/UrosVel97/RoyalVilla) |
-
-### MVC client
-
-![RoyalVilla MVC application](RoyalVillaWeb/wwwroot/images/project/royalvilla-web.png)
-
-### API reference
-
-![RoyalVilla Scalar API reference](RoyalVillaWeb/wwwroot/images/project/royalvilla-api.png)
-
-## What the repository demonstrates
-
-- Versioned ASP.NET Core REST endpoints for villas and amenities
-- Entity Framework Core with PostgreSQL, migrations, relationships, and seed data
-- Shared request and response DTOs with a consistent `ApiResponse<T>` envelope
-- JWT issuance and role claims in the API
-- Cookie authentication in MVC with JWT forwarding to backend API requests
-- Role-based protection for villa management operations
-- OpenAPI documents and interactive Scalar API documentation
-- Multi-stage Docker builds, Compose networking, health checks, and persistent volumes
-- A disposable GitHub Codespaces development environment
-- Deployment to a self-managed VPS through Dokploy and HTTPS reverse proxies
+![The RoyalVilla catalog in the MVC client](RoyalVillaWeb/wwwroot/images/project/royalvilla-web.png)
 
 ## Architecture
 
@@ -53,10 +31,11 @@ flowchart LR
 | `RoyalVilla_API` | Versioned REST endpoints, JWT authentication, authorization, AutoMapper, EF Core, migrations, OpenAPI, and health checks |
 | `RoyalVillaWeb` | MVC controllers, Razor views, cookie authentication, session-backed JWT storage, and API consumption through `HttpClientFactory` |
 | `RoyalVIlla.DTO` | Shared villa, amenity, authentication, user, and response contracts |
+| `RoyalVilla.Tests` | Integration tests for catalog permissions, account migration, and MVC form and error handling |
 
 ### Typical request flow
 
-1. A Razor page sends a request to an MVC controller.
+1. The browser requests the catalog from an MVC controller.
 2. The MVC service calls the versioned API through the named `RoyalVillaAPI` HTTP client.
 3. When available, the JWT stored in the user's session is attached as a Bearer token.
 4. The API authorizes the request and queries PostgreSQL asynchronously through EF Core.
@@ -68,7 +47,8 @@ flowchart LR
 The API returns a seven-day JWT containing the user ID, name, email, and role. The MVC application reads those claims, creates its own authentication cookie, stores the original JWT in session, and forwards that token on later API calls.
 
 - `Customer` and `Admin` users can access the authenticated villa list.
-- Villa create, update, and delete operations require the `Admin` role in both MVC and the API.
+- The API assigns `Customer` to every public registration. An authorized database operator can promote an existing account to `Admin`. The account receives its new role on its next sign-in.
+- Guests can read the catalog. Both API versions require `Admin` to create, update, or delete villas and amenities.
 - An authenticated non-admin user is redirected to the MVC access-denied page.
 
 ## Technology stack
@@ -87,12 +67,12 @@ The API returns a seven-day JWT containing the user ID, name, email, and role. T
 | --- | --- | --- |
 | `POST /api/auth/register` | Register a user | Public |
 | `POST /api/auth/login` | Return a JWT and user details | Public |
-| `GET /api/v1/villa` | List villas | `Customer` or `Admin` |
+| `GET /api/v1/villa` | List villas | Public |
 | `GET /api/v1/villa/{id}` | Get one villa | Public |
 | `POST /api/v1/villa` | Create a villa | `Admin` |
 | `PUT /api/v1/villa/{id}` | Update a villa | `Admin` |
 | `DELETE /api/v1/villa/{id}` | Delete a villa | `Admin` |
-| `/api/v1/amenities` | Amenity CRUD operations | Public in the current educational implementation |
+| `/api/v1/amenities` | List, read, create, update, or delete amenities | Public reads, `Admin` writes |
 
 URL-based API versioning generates separate OpenAPI documents. The v1 villa API contains the working implementation; the v2 villa GET behavior is currently a versioning demonstration and is listed under educational scope below.
 
@@ -225,7 +205,7 @@ docker compose down --volumes
 
 ## Run in GitHub Codespaces
 
-The repository includes a complete dev-container configuration. No local .NET or PostgreSQL installation is required.
+The [Codespaces environment](https://codespaces.new/UrosVel97/RoyalVilla?quickstart=1) includes .NET and PostgreSQL.
 
 1. Open the repository on GitHub.
 2. Select **Code** → **Codespaces** → **Create codespace**. Select the branch you want to run before creating it.
@@ -284,18 +264,24 @@ docker compose -f compose.production.yaml down
 
 ## Health checks and database migrations
 
-Both executable projects expose `/health`. Docker uses those endpoints to coordinate service startup. The API calls `Database.MigrateAsync()` during startup, so the configured database user needs permission to create and alter the schema.
+Both applications expose `/health`. The API checks its connection to PostgreSQL, including when the catalog is empty. Docker and the dev container use these endpoints to coordinate startup. The API applies schema migrations on startup and needs permission to create and alter the schema.
 
 Five example villas are seeded by the initial EF Core migration. PostgreSQL data persists across normal container restarts.
 
+On the first startup after upgrading, the API converts existing passwords to ASP.NET Core Identity hashes. Existing users keep their passwords and roles. Take a database backup before upgrading because a downgrade requires restoring the previous data. Review administrator accounts created while public registration allowed role selection.
+
+## Integration tests
+
+Set `ROYALVILLA_TEST_POSTGRES` to a connection string for a local PostgreSQL instance using an account with permission to create databases. The test fixture creates and removes a uniquely named database for each run. It exercises account migration, login, catalog permissions, and villa and amenity writes in both API versions. MVC tests exercise form errors and catalog availability through HTTP.
+
+```powershell
+$env:ROYALVILLA_TEST_POSTGRES = 'Host=localhost;Database=postgres;Username=postgres;Password=<local-test-password>'
+dotnet test RoyalVilla.slnx --configuration Release
+```
+
 ## Educational scope
 
-RoyalVilla is a Web API learning and portfolio project, not a production booking platform. The following hardening work is intentionally visible in the repository:
-
-- Replace plain-text password storage with `PasswordHasher<TUser>` or BCrypt.
-- Force public registration to assign the `Customer` role rather than accepting a role from the request.
-- Complete the v2 GET behavior or temporarily remove the unfinished API version.
-- Add unit and integration tests for authentication and villa CRUD operations.
+RoyalVilla is a Web API learning and portfolio project. The v2 villa GET handlers demonstrate version routing. Use v1 to read villa records.
 
 Do not use real credentials or personal data with this demo.
 
@@ -305,7 +291,7 @@ The live application uses multi-stage .NET images, PostgreSQL, Docker Compose, h
 
 ### Automatic deployment from GitHub
 
-The [Deploy to Dokploy workflow](.github/workflows/deploy.yml) triggers a production deployment after every push to `master`. It can also be started manually from the repository's **Actions** tab.
+The [build, test and deploy workflow](.github/workflows/deploy.yml) runs a Release build and integration tests with PostgreSQL on pull requests and pushes to `master`. A successful check on `master` allows the workflow to trigger the Dokploy deployment. The workflow can also be started from the repository's **Actions** tab.
 
 Configure it once in GitHub:
 
@@ -313,7 +299,7 @@ Configure it once in GitHub:
 2. Open the GitHub repository and go to **Settings** → **Secrets and variables** → **Actions**.
 3. Create a repository secret named `DOKPLOY_WEBHOOK_URL` whose value is the complete Dokploy Compose webhook URL.
 4. Ensure the Dokploy application is configured to deploy the `master` branch.
-5. Merge or push a change to `master`, then monitor **Actions** → **Deploy to Dokploy**.
+5. Merge or push a change to `master`, then monitor **Actions** → **Build, test and deploy**.
 
 The workflow does not print the webhook URL or store it in this repository. GitHub masks the secret in workflow logs. It forwards the GitHub push payload required by Dokploy and fails unless Dokploy explicitly confirms that the Compose deployment was queued.
 

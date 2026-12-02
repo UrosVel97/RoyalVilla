@@ -4,6 +4,6 @@ namespace RoyalVillaWeb.Services.IServices;
 
 public interface IAuthService
 {
-    Task<T?> LoginAsync<T>(LoginRequestDTO dto);
-    Task<T?> RegisterAsync<T>(RegistrationRequestDTO dto);
+    Task<ApiResponse<LoginResponseDTO>?> LoginAsync(LoginRequestDTO dto);
+    Task<ApiResponse<UserDTO>?> RegisterAsync(RegistrationRequestDTO dto);
 }

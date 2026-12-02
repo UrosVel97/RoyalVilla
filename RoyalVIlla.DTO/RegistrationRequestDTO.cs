@@ -14,9 +14,4 @@ public class RegistrationRequestDTO
 
     [Required]
     public required string Password { get; set; }
-
-    [MaxLength(50)]
-    public string Role { get; set; } = "Customer";
-
-
 }

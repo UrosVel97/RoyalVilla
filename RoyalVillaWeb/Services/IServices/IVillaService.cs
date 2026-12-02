@@ -4,13 +4,13 @@ namespace RoyalVillaWeb.Services.IServices;
 
 public interface IVillaService
 {
-    Task<T> GetAllAsync<T>();
+    Task<ApiResponse<List<VillaDTO>>?> GetAllAsync();
 
-    Task<T> GetAsync<T>(int id);
+    Task<ApiResponse<VillaDTO>?> GetAsync(int id);
 
-    Task<T> CreateAsync<T>(VillaCreateDTO dto);
+    Task<ApiResponse<VillaDTO>?> CreateAsync(VillaCreateDTO dto);
 
-    Task<T> UpdateAsync<T>(VillaUpdateDTO dto);
+    Task<ApiResponse<VillaDTO>?> UpdateAsync(VillaUpdateDTO dto);
 
-    Task<T> DeleteAsync<T>(int id);
+    Task<ApiResponse<object>?> DeleteAsync(int id);
 }

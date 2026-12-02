@@ -3,23 +3,20 @@
 ARG DOTNET_VERSION=10.0
 
 FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION}-noble AS build
-ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 
-COPY ["RoyalVilla.slnx", "./"]
 COPY ["RoyalVilla_API/RoyalVilla_API.csproj", "RoyalVilla_API/"]
 COPY ["RoyalVillaWeb/RoyalVillaWeb.csproj", "RoyalVillaWeb/"]
 COPY ["RoyalVIlla.DTO/RoyalVIlla.DTO.csproj", "RoyalVIlla.DTO/"]
-RUN dotnet restore "RoyalVilla.slnx"
+RUN dotnet restore "RoyalVilla_API/RoyalVilla_API.csproj" \
+    && dotnet restore "RoyalVillaWeb/RoyalVillaWeb.csproj"
 
 COPY . .
-RUN dotnet build "RoyalVilla.slnx" -c "$BUILD_CONFIGURATION" --no-restore
 
 FROM build AS publish-api
 ARG BUILD_CONFIGURATION=Release
 RUN dotnet publish "RoyalVilla_API/RoyalVilla_API.csproj" \
     -c "$BUILD_CONFIGURATION" \
-    --no-build \
     --no-restore \
     -o /app/publish/api \
     /p:UseAppHost=false
@@ -28,7 +25,6 @@ FROM build AS publish-web
 ARG BUILD_CONFIGURATION=Release
 RUN dotnet publish "RoyalVillaWeb/RoyalVillaWeb.csproj" \
     -c "$BUILD_CONFIGURATION" \
-    --no-build \
     --no-restore \
     -o /app/publish/web \
     /p:UseAppHost=false

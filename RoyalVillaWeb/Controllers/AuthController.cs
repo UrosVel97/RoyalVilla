@@ -29,7 +29,7 @@ namespace RoyalVillaWeb.Controllers
         {
             if (ModelState.IsValid)
             {
-                var response = await _authService.LoginAsync<ApiResponse<LoginResponseDTO>>(loginRequestDTO);
+                var response = await _authService.LoginAsync(loginRequestDTO);
 
                 if (response != null && response.Success && response.Data != null)
                 {
@@ -53,7 +53,10 @@ namespace RoyalVillaWeb.Controllers
                 }
                 else
                 {
-                    TempData["error"] = "Invalid login attempt.";
+                    var message = response?.StatusCode is StatusCodes.Status400BadRequest or StatusCodes.Status401Unauthorized
+                        ? "Invalid email or password."
+                        : "Sign-in is unavailable. Please try again later.";
+                    ModelState.AddModelError(string.Empty, message);
                 }
             }
             return View(loginRequestDTO);
@@ -69,16 +72,22 @@ namespace RoyalVillaWeb.Controllers
         {
             if (ModelState.IsValid)
             {
-                var response = await _authService.RegisterAsync<object>(registerRequestDTO);
+                var response = await _authService.RegisterAsync(registerRequestDTO);
 
-                if (response != null)
+                if (response is { Success: true, Data: not null })
                 {
                     TempData["success"] = "Registration successful!";
                     return RedirectToAction("Login");
                 }
                 else
                 {
-                    TempData["error"] = "Registration failed.";
+                    var message = response?.StatusCode switch
+                    {
+                        StatusCodes.Status409Conflict => "An account with this email address already exists.",
+                        StatusCodes.Status400BadRequest => "Check your registration details and try again.",
+                        _ => "Registration is unavailable. Please try again later."
+                    };
+                    ModelState.AddModelError(string.Empty, message);
                 }
             }
             return View(registerRequestDTO);

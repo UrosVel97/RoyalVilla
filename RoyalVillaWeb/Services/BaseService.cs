@@ -26,12 +26,12 @@ public class BaseService : IBaseService
         ResponseModel = new();
     }
 
-    public async Task<T?> SendAsync<T>(ApiRequest apiRequest)
+    public async Task<ApiResponse<T>?> SendAsync<T>(ApiRequest apiRequest)
     {
         try
         {
             var client = _httpClient.CreateClient("RoyalVillaAPI");
-            var message = new HttpRequestMessage
+            using var message = new HttpRequestMessage
             {
                 RequestUri = new Uri(apiRequest.Url!, UriKind.Relative),
                 Method = GetHttpMethod(apiRequest.ApiType)
@@ -49,15 +49,19 @@ public class BaseService : IBaseService
                 message.Content = JsonContent.Create(apiRequest.Data, options: JsonOptions);
             }
 
-            var apiResponse = await client.SendAsync(message);
+            using var apiResponse = await client.SendAsync(message);
+            if (!apiResponse.IsSuccessStatusCode)
+            {
+                return ApiResponse<T>.Error((int)apiResponse.StatusCode, "The API request failed.");
+            }
 
-            return await apiResponse.Content.ReadFromJsonAsync<T>(JsonOptions);
+            return await apiResponse.Content.ReadFromJsonAsync<ApiResponse<T>>(JsonOptions);
         }
         catch (Exception ex)
         {
             Console.WriteLine("Unexpected error occurred while sending the API request: " + ex.Message);
 
-            return default!;
+            return null;
         }
     }
 

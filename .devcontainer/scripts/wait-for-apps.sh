@@ -4,8 +4,8 @@ set -euo pipefail
 readonly runtime_dir=/tmp/royalvilla
 
 for _ in {1..120}; do
-  if curl --fail --silent http://localhost:5000/api/v1/villa/1 >/dev/null 2>&1 \
-    && curl --fail --silent http://localhost:5079 >/dev/null 2>&1; then
+  if curl --fail --silent http://localhost:5000/health >/dev/null 2>&1 \
+    && curl --fail --silent http://localhost:5079/health >/dev/null 2>&1; then
     echo "RoyalVilla API and Web are ready."
     exit 0
   fi

@@ -7,6 +7,6 @@ public interface IBaseService
 {
     ApiResponse<object> ResponseModel { get; set; }
 
-    Task<T> SendAsync<T>(ApiRequest apiRequest);
+    Task<ApiResponse<T>?> SendAsync<T>(ApiRequest apiRequest);
 
 }

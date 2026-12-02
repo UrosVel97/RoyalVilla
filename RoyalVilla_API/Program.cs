@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -43,7 +44,7 @@ builder.Services.AddAuthentication(options =>
 
 
 builder.Services.AddControllers();
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("postgres");
 
 builder.Services.AddApiVersioning(options =>
 {
@@ -135,6 +136,7 @@ builder.Services.AddAutoMapper(o =>
 });
 
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
 var app = builder.Build();
 
@@ -189,5 +191,6 @@ static async Task SeedDataAsync(WebApplication app)
     var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
     await context.Database.MigrateAsync();
-
+    var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>();
+    await LegacyPasswordMigration.HashPendingUsersAsync(context, hasher);
 }

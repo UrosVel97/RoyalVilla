@@ -14,6 +14,11 @@
                     <p class="text-secondary mb-0">Enter your credentials to access your account.</p>
                 </div>
 
+                @if (TempData["success"] is string successMessage)
+                {
+                    <div class="alert alert-success" role="status">@successMessage</div>
+                }
+
                 <form asp-controller="Auth" asp-action="Login" method="post" novalidate>
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger villa-alert d-none-empty" role="alert"></div>
 

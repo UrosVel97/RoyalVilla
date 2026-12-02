@@ -13,9 +13,9 @@ public class VillaService : BaseService, IVillaService
     {
     }
 
-    public Task<T?> CreateAsync<T>(VillaCreateDTO dto)
+    public Task<ApiResponse<VillaDTO>?> CreateAsync(VillaCreateDTO dto)
     {
-        return SendAsync<T>(new ApiRequest()
+        return SendAsync<VillaDTO>(new ApiRequest()
         {
             ApiType = SD.ApiType.POST,
             Data = dto,
@@ -23,36 +23,36 @@ public class VillaService : BaseService, IVillaService
         });
     }
 
-    public Task<T?> DeleteAsync<T>(int id)
+    public Task<ApiResponse<object>?> DeleteAsync(int id)
     {
-        return SendAsync<T>(new ApiRequest()
+        return SendAsync<object>(new ApiRequest()
         {
             ApiType = SD.ApiType.DELETE,
             Url = $"{ApiEndpoint}/{id}"
         });
     }
 
-    public Task<T?> GetAllAsync<T>()
+    public Task<ApiResponse<List<VillaDTO>>?> GetAllAsync()
     {
-        return SendAsync<T>(new ApiRequest()
+        return SendAsync<List<VillaDTO>>(new ApiRequest()
         {
             ApiType = SD.ApiType.GET,
             Url = $"{ApiEndpoint}"
         });
     }
 
-    public Task<T?> GetAsync<T>(int id)
+    public Task<ApiResponse<VillaDTO>?> GetAsync(int id)
     {
-        return SendAsync<T>(new ApiRequest()
+        return SendAsync<VillaDTO>(new ApiRequest()
         {
             ApiType = SD.ApiType.GET,
             Url = $"{ApiEndpoint}/{id}"
         });
     }
 
-    public Task<T?> UpdateAsync<T>(VillaUpdateDTO dto)
+    public Task<ApiResponse<VillaDTO>?> UpdateAsync(VillaUpdateDTO dto)
     {
-        return SendAsync<T>(new ApiRequest()
+        return SendAsync<VillaDTO>(new ApiRequest()
         {
             ApiType = SD.ApiType.PUT,
             Data = dto,

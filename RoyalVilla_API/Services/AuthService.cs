@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using RoyalVilla_API.Data;
@@ -16,12 +17,14 @@ public class AuthService : IAuthService
     private readonly ApplicationDbContext _db;
     private readonly IConfiguration _configuration;
     private readonly IMapper _mapper;
+    private readonly IPasswordHasher<User> _passwordHasher;
 
-    public AuthService(ApplicationDbContext db, IConfiguration configuration, IMapper mapper)
+    public AuthService(ApplicationDbContext db, IConfiguration configuration, IMapper mapper, IPasswordHasher<User> passwordHasher)
     {
         _db = db;
         _configuration = configuration;
         _mapper = mapper;
+        _passwordHasher = passwordHasher;
     }   
 
     public async Task<bool> IsEmailExistsAsync(string email)
@@ -29,32 +32,29 @@ public class AuthService : IAuthService
         return await _db.Users.AnyAsync(u => u.Email.ToLower() == email.ToLower());
     }
 
-    public async Task<LoginResponseDTO> LoginAsync(LoginRequestDTO loginRequestDTO)
+    public async Task<LoginResponseDTO?> LoginAsync(LoginRequestDTO loginRequestDTO)
     {
-        try
+        var user = await _db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == loginRequestDTO.Email.ToLower());
+        if (user == null)
+            return null;
+
+        var verification = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, loginRequestDTO.Password);
+        if (verification == PasswordVerificationResult.Failed)
+            return null;
+
+        if (verification == PasswordVerificationResult.SuccessRehashNeeded)
         {
-            var user = _db.Users.FirstOrDefault(u => u.Email.ToLower() == loginRequestDTO.Email.ToLower());
-
-            if (user == null || user.Password != loginRequestDTO.Password)
-            {
-                return null;
-            }
-
-            var token = GenerateJwtToken(user);
-
-
-            return new LoginResponseDTO
-            {
-                UserDTO = _mapper.Map<UserDTO>(user),
-                Token = token
-            };
-
-
+            var newHash = _passwordHasher.HashPassword(user, loginRequestDTO.Password);
+            await _db.Users
+                .Where(u => u.Id == user.Id && u.PasswordHash == user.PasswordHash)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(u => u.PasswordHash, newHash));
         }
-        catch (Exception ex)
+
+        return new LoginResponseDTO
         {
-            throw new InvalidOperationException($"Error occurred while logging in the user: {ex.Message}");
-        }
+            UserDTO = _mapper.Map<UserDTO>(user),
+            Token = GenerateJwtToken(user)
+        };
     }
 
     public async Task<UserDTO> RegisterAsync(RegistrationRequestDTO requestDTO)
@@ -71,11 +71,11 @@ public class AuthService : IAuthService
             {
                 Email = requestDTO.Email,
                 Name = requestDTO.Name,
-                Password = requestDTO.Password,
-                Role = string.IsNullOrEmpty(requestDTO.Role) ? "Customer" : requestDTO.Role,
+                Role = "Customer",
                 CreatedDate = DateTime.UtcNow,
             };
 
+            user.PasswordHash = _passwordHasher.HashPassword(user, requestDTO.Password);
             await _db.Users.AddAsync(user);
             await _db.SaveChangesAsync();
 

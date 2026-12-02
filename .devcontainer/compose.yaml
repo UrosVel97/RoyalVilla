@@ -22,7 +22,7 @@ services:
     healthcheck:
       test:
         - CMD-SHELL
-        - curl --fail --silent http://localhost:5000/api/v1/villa/1 >/dev/null && curl --fail --silent http://localhost:5079 >/dev/null
+        - curl --fail --silent http://localhost:5000/health >/dev/null && curl --fail --silent http://localhost:5079/health >/dev/null
       interval: 10s
       timeout: 5s
       retries: 12

@@ -14,9 +14,9 @@ public class AuthService : BaseService, IAuthService
         
     }
 
-    public async Task<T?> LoginAsync<T>(LoginRequestDTO dto)
+    public Task<ApiResponse<LoginResponseDTO>?> LoginAsync(LoginRequestDTO dto)
     {
-        return await SendAsync<T>(new ApiRequest()
+        return SendAsync<LoginResponseDTO>(new ApiRequest()
         {
             ApiType = SD.ApiType.POST,
             Data = dto,
@@ -24,9 +24,9 @@ public class AuthService : BaseService, IAuthService
         });
     }
 
-    public async Task<T?> RegisterAsync<T>(RegistrationRequestDTO dto)
+    public Task<ApiResponse<UserDTO>?> RegisterAsync(RegistrationRequestDTO dto)
     {
-        return await SendAsync<T>(new ApiRequest()
+        return SendAsync<UserDTO>(new ApiRequest()
         {
             ApiType = SD.ApiType.POST,
             Data = dto,

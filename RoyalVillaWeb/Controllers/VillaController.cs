@@ -20,23 +20,14 @@ namespace RoyalVillaWeb.Controllers
 
         public async Task<IActionResult> Index()
         {
-            List<VillaDTO> villaList = new();
-
-            try
+            var response = await _villaService.GetAllAsync();
+            if (response is { Success: true, Data: not null })
             {
-                var response = await _villaService.GetAllAsync<ApiResponse<List<VillaDTO>>>();
-
-                if (response != null && response.Success && response.Data != null)
-                {
-                    villaList = response.Data;
-                }
-            }
-            catch (Exception ex)
-            {
-                TempData["error"] = $"Error occurred while fetching villa data: {ex.Message}";
+                return View(response.Data);
             }
 
-            return View(villaList);
+            Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+            return View("CatalogUnavailable");
         }
 
         [Authorize(Roles = "Admin")]
@@ -52,7 +43,7 @@ namespace RoyalVillaWeb.Controllers
         {
             if (ModelState.IsValid)
             {
-                var response = await _villaService.CreateAsync<ApiResponse<VillaDTO>>(model);
+                var response = await _villaService.CreateAsync(model);
                 if (response != null && response.Success)
                 {
                     TempData["success"] = "Villa created successfully!";
@@ -70,7 +61,7 @@ namespace RoyalVillaWeb.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update(int id)
         {
-            var response = await _villaService.GetAsync<ApiResponse<VillaDTO>>(id);
+            var response = await _villaService.GetAsync(id);
             if (response != null && response.Success && response.Data != null)
             {
                 var villaUpdateDto = _mapper.Map<VillaUpdateDTO>(response.Data);
@@ -87,7 +78,7 @@ namespace RoyalVillaWeb.Controllers
         {
             if (ModelState.IsValid)
             {
-                var response = await _villaService.UpdateAsync<ApiResponse<VillaDTO>>(model);
+                var response = await _villaService.UpdateAsync(model);
                 if (response != null && response.Success)
                 {
                     TempData["success"] = "Villa updated successfully!";
@@ -103,9 +94,9 @@ namespace RoyalVillaWeb.Controllers
 
         [HttpGet]
         [Authorize(Roles = "Admin")]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var villa = _villaService.GetAsync<ApiResponse<VillaDTO>>(id).Result;
+            var villa = await _villaService.GetAsync(id);
             if (villa != null && villa.Success && villa.Data != null)
             {
                 return View(villa.Data);
@@ -119,7 +110,7 @@ namespace RoyalVillaWeb.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(VillaDTO villa)
         {
-            var response = await _villaService.DeleteAsync<ApiResponse<VillaDTO>>(villa.Id);
+            var response = await _villaService.DeleteAsync(villa.Id);
             if (response != null && response.Success)
             {
                 TempData["success"] = "Villa deleted successfully!";

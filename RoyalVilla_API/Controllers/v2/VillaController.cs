@@ -14,7 +14,7 @@ namespace RoyalVilla_API.Controllers.v2;
 [ApiController]
 [Route("api/v{version:apiVersion}/villa")]
 [ApiVersion("2.0")]
-//[Authorize(Roles = "Customer,Admin")]
+[Authorize(Roles = "Admin")]
 public class VillaController : ControllerBase
 {
     private readonly ApplicationDbContext _db;
@@ -29,6 +29,7 @@ public class VillaController : ControllerBase
     #region GET ENDPOINTS
 
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<string>> GetVillas()
     {
         return "This is version 2 of the API";
@@ -37,6 +38,7 @@ public class VillaController : ControllerBase
 
 
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     public async Task<ActionResult<string>> GetVillaById([FromRoute] int id)
     {
         return $"This is version 2 of the API. You requested villa with ID: {id}";

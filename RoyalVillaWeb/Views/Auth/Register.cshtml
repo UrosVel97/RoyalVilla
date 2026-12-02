@@ -2,7 +2,6 @@
 
 @{
     ViewData["Title"] = "Register";
-    var roles = new List<string> { "Customer", "Admin" };
 }
 
 <div class="row justify-content-center g-4 py-4">
@@ -10,9 +9,8 @@
         <div class="card border-0 shadow-sm villa-form-card">
             <div class="card-body p-4 p-md-5">
                 <div class="text-center mb-4">
-                    <span class="section-eyebrow">Join us</span>
                     <h1 class="h3 fw-bold mb-1">Create your account</h1>
-                    <p class="text-secondary mb-0">Register to start booking exceptional stays.</p>
+                    <p class="text-secondary mb-0">Create a demo customer account to try signing in.</p>
                 </div>
 
                 <form asp-controller="Auth" asp-action="Register" method="post" novalidate>
@@ -34,12 +32,6 @@
                         <label asp-for="Password" class="form-label villa-form-label">Password</label>
                         <input asp-for="Password" class="form-control form-control-lg" type="password" placeholder="Create a password" autocomplete="new-password" />
                         <span asp-validation-for="Password" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-4">
-                        <label asp-for="Role" class="form-label villa-form-label">Account type</label>
-                        <select asp-for="Role" asp-items="@(new SelectList(roles))" class="form-select form-select-lg"></select>
-                        <span asp-validation-for="Role" class="text-danger small"></span>
                     </div>
 
                     <div class="d-grid gap-2 pt-2">

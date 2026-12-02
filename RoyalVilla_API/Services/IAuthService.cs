@@ -6,7 +6,7 @@ namespace RoyalVilla_API.Services
     {
         Task<UserDTO> RegisterAsync(RegistrationRequestDTO requestDTO);
 
-        Task<LoginResponseDTO> LoginAsync(LoginRequestDTO requestDTO);
+        Task<LoginResponseDTO?> LoginAsync(LoginRequestDTO requestDTO);
 
         Task<bool> IsEmailExistsAsync(string email);
     }

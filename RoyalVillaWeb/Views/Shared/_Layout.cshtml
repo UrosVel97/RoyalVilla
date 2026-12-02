@@ -3,7 +3,8 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - RoyalVillaWeb</title>
+    <title>@ViewData["Title"] | RoyalVilla</title>
+    @await RenderSectionAsync("Head", required: false)
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -30,7 +31,7 @@
                             <a class="nav-link" asp-area="" asp-controller="Villa" asp-action="Index">Villas</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Project">Project</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Project">Case study</a>
                         </li>
                     </ul>
                     <ul class="navbar-nav align-items-sm-center villa-navbar__auth">
@@ -68,8 +69,8 @@
     <footer class="footer villa-footer text-muted">
         <div class="container">
             <div class="d-flex flex-column flex-sm-row justify-content-between gap-2">
-                <span>&copy; 2026 RoyalVilla. Exceptional stays, thoughtfully curated.</span>
-                <a asp-area="" asp-controller="Home" asp-action="Project">Project</a>
+                <span>&copy; 2026 RoyalVilla</span>
+                <a asp-area="" asp-controller="Home" asp-action="Project">Project case study</a>
             </div>
         </div>
     </footer>

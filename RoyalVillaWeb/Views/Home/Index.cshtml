@@ -1,7 +1,7 @@
 ﻿@model IReadOnlyList<RoyalVIlla.DTO.VillaDTO>
 
 @{
-    ViewData["Title"] = "Luxury Villas";
+    ViewData["Title"] = "Villa Catalog";
 }
 
 @if (TempData["success"] is string successMessage)
@@ -26,31 +26,22 @@
     <div class="villa-hero__glow villa-hero__glow--one"></div>
     <div class="villa-hero__glow villa-hero__glow--two"></div>
     <div class="villa-hero__content">
-        <span class="villa-hero__eyebrow"><span></span>Your private escape awaits</span>
-        <h1>Extraordinary stays,<br /><em>beautifully curated.</em></h1>
-        <p>Discover exceptional villas where thoughtful design, complete privacy, and remarkable destinations come together.</p>
+        <span class="villa-hero__eyebrow"><span></span>.NET portfolio project</span>
+        <h1>RoyalVilla<br /><em>Villa catalog</em></h1>
+        <p>This MVC application displays sample villa listings from the RoyalVilla API. The case study explains how the API, web app, and database work together.</p>
         <div class="d-flex flex-wrap align-items-center gap-3">
-            <a class="btn villa-hero__button" href="#villas">
-                Explore villas
+            <a class="btn villa-hero__button" asp-controller="Home" asp-action="Project">
+                Read the project case study
                 <span aria-hidden="true">→</span>
             </a>
-            <span class="villa-hero__note">Hand-picked for exceptional stays</span>
+            <a class="villa-hero__note link-light" href="#villas">Browse villas</a>
         </div>
-    </div>
-    <div class="villa-hero__stats" aria-label="Royal Villa highlights">
-        <div><strong>@Model.Count</strong><span>Curated villas</span></div>
-        <div><strong>24/7</strong><span>Guest support</span></div>
-        <div><strong>5★</strong><span>Premium stays</span></div>
     </div>
 </section>
 
 <section id="villas" class="pb-4">
     <div class="villa-section-heading d-flex flex-column flex-sm-row align-items-sm-end justify-content-between gap-3 mb-4">
-        <div>
-            <span class="section-eyebrow">Exclusive stays</span>
-            <h2 class="display-6 fw-bold mb-1">Find your perfect retreat</h2>
-            <p class="text-secondary mb-0">Exceptional homes, selected for unforgettable moments.</p>
-        </div>
+        <h2 class="display-6 fw-bold mb-1">Villa listings</h2>
         <span class="property-count">@Model.Count @(Model.Count == 1 ? "property" : "properties")</span>
     </div>
 
@@ -73,13 +64,11 @@
                                     <span>No image available</span>
                                 </div>
                             }
-                            <span class="villa-card__label">Featured</span>
                         </div>
 
                         <div class="card-body d-flex flex-column p-4">
                             <div class="d-flex align-items-start justify-content-between gap-3 mb-2">
                                 <div>
-                                    <span class="villa-card__location">Royal Villa Collection</span>
                                     <h3 class="h4 card-title mb-0">@villa.Name</h3>
                                 </div>
                                 <div class="villa-card__rate"><strong>@villa.Rate.ToString("C0")</strong><span>/ night</span></div>
@@ -111,7 +100,6 @@
         <div class="villa-empty-state text-center border rounded-4 p-5">
             <div class="villa-empty-state__icon" aria-hidden="true">⌂</div>
             <h3 class="h4">No villas available right now</h3>
-            <p class="text-secondary mb-0">Please check back soon for new destinations.</p>
         </div>
     }
 </section>

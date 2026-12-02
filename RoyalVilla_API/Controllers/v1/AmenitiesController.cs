@@ -1,5 +1,6 @@
 ﻿using Asp.Versioning;
 using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,7 @@ namespace RoyalVilla_API.Controllers.v1;
 [Route("api/v{version:apiVersion}/amenities")]
 [ApiController]
 [ApiVersion("1.0")]
+[Authorize(Roles = "Admin")]
 public class AmenitiesController : ControllerBase
 {
     private readonly IMapper _mapper;
@@ -26,6 +28,7 @@ public class AmenitiesController : ControllerBase
     #region GET ENDPOINTS
 
     [HttpGet]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(ApiResponse<List<VillaAmenitiesDTO>>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<ApiResponse<List<VillaAmenitiesDTO>>>> GetAmenities()
@@ -55,6 +58,7 @@ public class AmenitiesController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(ApiResponse<VillaAmenitiesDTO>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
